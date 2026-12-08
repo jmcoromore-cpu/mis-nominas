@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1220">
+<title>Mis Finanzas</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/iconos/icono-192.png">
+<link rel="apple-touch-icon" href="/iconos/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="marca">Mis<span>Finanzas</span></div>
+  <select id="selector-mes" aria-label="Mes"></select>
+</header>
+
+<main>
+  <!-- ============ INICIO ============ -->
+  <section id="vista-inicio" class="vista activa">
+    <div class="heroe">
+      <p class="etiqueta">Patrimonio total</p>
+      <h1 id="patrimonio-total">—</h1>
+      <p class="subdato" id="patrimonio-fecha"></p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Distribución</h2>
+      <div class="grafico-donut"><canvas id="grafico-distribucion"></canvas></div>
+      <ul id="lista-cuentas" class="lista-cuentas"></ul>
+    </div>
+
+    <div class="fila-kpis">
+      <div class="kpi ingreso"><span class="etiqueta">Ingresos</span><strong id="kpi-ingresos">—</strong></div>
+      <div class="kpi gasto"><span class="etiqueta">Gastos</span><strong id="kpi-gastos">—</strong></div>
+      <div class="kpi ahorro"><span class="etiqueta">Ahorro</span><strong id="kpi-ahorro">—</strong></div>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Evolución del patrimonio</h2>
+      <div class="grafico-linea"><canvas id="grafico-evolucion"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ============ GASTOS ============ -->
+  <section id="vista-gastos" class="vista">
+    <div class="tarjeta">
+      <h2>Gastos por sector</h2>
+      <div class="grafico-donut"><canvas id="grafico-gastos"></canvas></div>
+      <ul id="lista-gastos" class="lista-categorias"></ul>
+    </div>
+    <div class="tarjeta">
+      <h2>Ingresos por origen</h2>
+      <ul id="lista-ingresos" class="lista-categorias"></ul>
+    </div>
+    <div class="tarjeta traspasos">
+      <h2>Traspasos entre cuentas</h2>
+      <div class="fila-traspasos">
+        <div><span class="etiqueta">Enviado</span><strong id="traspasos-salida">—</strong></div>
+        <div><span class="etiqueta">Recibido</span><strong id="traspasos-entrada">—</strong></div>
+      </div>
+      <p class="nota">Los traspasos entre tus propias cuentas no cuentan como gasto ni ingreso.</p>
+    </div>
+  </section>
+
+  <!-- ============ MOVIMIENTOS ============ -->
+  <section id="vista-movimientos" class="vista">
+    <div class="tarjeta">
+      <h2>Movimientos del mes</h2>
+      <ul id="lista-movimientos" class="lista-movimientos"></ul>
+    </div>
+  </section>
+
+  <!-- ============ INVERSIONES ============ -->
+  <section id="vista-inversiones" class="vista">
+    <div id="contenedor-inversiones"></div>
+    <p class="nota centrada">La ganancia se calcula como valor actual − aportaciones registradas.<br>
+    Registra tus aportaciones con <code>registrar_aportacion.py</code>.</p>
+  </section>
+</main>
+
+<nav class="navegacion">
+  <button class="pestaña activa" data-vista="inicio"><span>◉</span>Inicio</button>
+  <button class="pestaña" data-vista="gastos"><span>◔</span>Gastos</button>
+  <button class="pestaña" data-vista="movimientos"><span>≡</span>Movim.</button>
+  <button class="pestaña" data-vista="inversiones"><span>◭</span>Inversión</button>
+</nav>
+
+<script src="/app.js"></script>
+</body>
+</html>

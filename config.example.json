@@ -1,0 +1,18 @@
+{
+  "enable_banking": {
+    "application_id": "PON_AQUI_TU_APPLICATION_ID",
+    "clave_privada_pem": "claves/enable_banking.pem",
+    "redirect_url": "https://enablebanking.com/auth_redirect",
+    "api_url": "https://api.enablebanking.com",
+    "pais": "ES"
+  },
+  "binance": {
+    "api_key": "",
+    "api_secret": "",
+    "moneda_referencia": "EUR"
+  },
+  "app": {
+    "puerto": 8000,
+    "moneda": "EUR"
+  }
+}

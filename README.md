@@ -1,57 +1,83 @@
-# Mis nóminas
+# Mis Finanzas — panel personal de patrimonio
 
-Una app web sencilla para revisar tus nóminas desde el móvil:
+App web instalable (PWA) para ver tu patrimonio, gastos por sector, ingresos,
+traspasos e inversiones. Cuentas: Imagin, MyInvestor (Enable Banking),
+Binance (API solo lectura) y Trade Republic (CSV).
 
-- Subes la nómina en **PDF** y se lee aquí mismo, en tu móvil (gratis y sin enviar nada a internet).
-- Opcional: subes una **foto** y la lee **Gemini** (clave gratuita de Google).
-- Antes de guardar puedes **corregir** cualquier dato.
-- Revisa cada nómina: que las cuentas cuadren, el IRPF, la Seguridad Social y que cumpla las tablas del convenio.
-- Te avisa de lo que **cambia** respecto al mes anterior: conceptos nuevos, conceptos que desaparecen e importes que suben o bajan.
-- Descarga un **Excel** con todas las nóminas en una tabla, con el líquido al final.
+## 1. Instalación (una sola vez)
 
-## Privacidad
+```bash
+pip install -r requirements.txt
+python backend/db.py                  # crea data/finanzas.db
+cp config.example.json config.json    # y rellena tus datos (ver README, paso 2)
+```
 
-Las nóminas se guardan **solo en el navegador de tu móvil**. En GitHub solo está el código: no hay ninguna nómina en el repositorio.
-Por eso es importante **guardar una copia** de vez en cuando (Meses › Guardar copia). Así podrás recuperarlas si cambias de móvil o borras los datos del navegador.
+Copia tu clave privada de Enable Banking a `claves/enable_banking.pem`.
 
-## Publicarla en GitHub Pages (una sola vez)
+## 2. Configurar config.json
 
-1. Entra en github.com › **New repository**. Ponle de nombre `mis-nominas` y márcalo como **Public**. GitHub Pages gratis necesita que el repositorio sea público, pero en él solo va el código, no tus nóminas.
-2. En el repositorio nuevo, pulsa **Add file › Upload files**. Arrastra **el contenido** de esta carpeta (`index.html`, `css`, `js`, los iconos, etc.) y pulsa **Commit changes**.
-3. Ve a **Settings › Pages**. En *Branch* elige `main` y la carpeta `/ (root)`, y pulsa **Save**.
-4. Espera 1-2 minutos. Tu enlace será `https://TU-USUARIO.github.io/mis-nominas/`.
-5. En el móvil, abre el enlace y añádelo a la pantalla de inicio:
-   - **iPhone (Safari):** Compartir › Añadir a pantalla de inicio.
-   - **Android (Chrome):** menú ⋮ › Añadir a pantalla de inicio.
+- `enable_banking.application_id` → el Application ID de tu app en enablebanking.com
+- `enable_banking.clave_privada_pem` → ruta a tu .pem (por defecto claves/enable_banking.pem)
+- `binance.api_key` / `api_secret` → API key de Binance con SOLO permiso de lectura
+- `app.puerto` → puerto del servidor (8000 por defecto)
 
-## Primera vez en el móvil
+⚠️ `config.json` y `claves/` están en .gitignore: nunca los subas a ningún sitio.
 
-1. Abre la app y pulsa **Importar copia**.
-2. Elige el archivo `Copia mis nominas 2026.json`, que tiene tus nóminas ya cargadas. No lo subas a GitHub.
+## 3. Vincular y sincronizar cuentas
 
-## Leer fotos con Gemini (opcional)
+```bash
+python backend/vincular_cuenta.py       # Imagin / MyInvestor (interactivo)
+python backend/sincronizar_bancos.py    # baja saldos y movimientos
+python backend/binance_client.py        # valora tu cartera de Binance en EUR
+python backend/importar_trade_republic.py ruta/al/export.csv
+```
 
-1. Entra en https://aistudio.google.com/apikey con tu cuenta de Google y crea una clave.
-2. En la app, ve a **Ajustes** (la rueda) y pega la clave.
+Utilidades:
 
-El plan gratuito tiene un límite diario, de sobra para unas pocas nóminas al mes. Ten en cuenta que, con el plan gratuito, Google puede usar lo que le envías para mejorar sus modelos. Si eso te preocupa, usa solo el PDF.
+```bash
+python backend/gestionar_cuentas.py       # renombrar cuentas, cambiar tipo (MyInvestor → inversion)
+python backend/registrar_aportacion.py    # anota el dinero que metes en inversiones
+python backend/registrar_valor.py         # valor manual (Trade Republic)
+python backend/categorizador.py           # re-categoriza movimientos pendientes
+```
 
-## Si el PDF no se lee bien
+## 4. Arrancar la app
 
-El lector está ajustado al formato de las nóminas de Elecnor. Si algo sale mal, corrígelo en la pantalla **Revisa los datos** antes de guardar. Si pasa a menudo, el archivo que hay que ajustar es `js/parse-core.js`.
+```bash
+python run.py
+```
+
+- En el ordenador: http://localhost:8000
+- En el móvil (misma WiFi): http://IP-DE-TU-ORDENADOR:8000
+  - La IP la ves con `ipconfig` (Windows) o `ip a` (Linux/Mac)
+- Instalar como app: abre la URL en Chrome/Safari del móvil →
+  menú → "Añadir a pantalla de inicio". Se instala con icono propio.
+
+## 5. Rutina mensual recomendada
+
+1. `python backend/sincronizar_bancos.py`
+2. `python backend/binance_client.py`
+3. Exportar CSV de Trade Republic → `python backend/importar_trade_republic.py archivo.csv`
+4. `python backend/registrar_valor.py` (valor de la cartera de TR)
+5. Si metiste dinero en inversiones: `python backend/registrar_aportacion.py`
+6. Abrir la app y revisar la pestaña Gastos; si algo quedó en "Otros gastos",
+   añade una regla:  desde Python →
+   `from categorizador import añadir_regla; añadir_regla("nombre comercio", "Categoría")`
+
+## Cómo se calculan las cosas
+
+- **Patrimonio** = suma del último saldo conocido de cada cuenta activa.
+- **Gastos/Ingresos del mes** = movimientos categorizados como gasto/ingreso.
+- **Traspasos** entre tus cuentas se detectan por reglas (myinvestor, binance,
+  traspaso...) y NO cuentan como gasto ni ingreso.
+- **Ganancia de inversiones** = valor actual − aportaciones netas registradas.
+  Por eso es importante registrar cada aportación.
 
 ## Estructura
 
-| Archivo | Qué hace |
-|---|---|
-| `index.html` | La página |
-| `css/styles.css` | El aspecto |
-| `js/app.js` | Pantallas y botones |
-| `js/parse-core.js` | Lee el texto del PDF y saca conceptos e importes |
-| `js/readers.js` | Abre el PDF (pdf.js) y llama a Gemini |
-| `js/checks.js` | Revisión y comparación entre nóminas |
-| `js/excel.js` | Genera el Excel |
-| `js/storage.js` | Guarda los datos en el móvil, copias y ajustes (tablas del convenio) |
-| `js/model.js` | Utilidades: números, nombres de conceptos |
-
-Tablas del convenio incluidas por defecto: V Convenio de Montajes de Huelva, grupo 3 nivel 1 (Técnico de organización de 1ª), BOP Huelva nº 32 del 17/02/2026. Se cambian en Ajustes.
+```
+backend/   scripts Python y API (FastAPI)
+frontend/  la web app (PWA): HTML + CSS + JS + Chart.js
+data/      finanzas.db (SQLite)
+claves/    tu .pem de Enable Banking (privado)
+```
